@@ -110,16 +110,35 @@ int main(int argc, char **argv)
     }
 
     //
-    // yay loading the rom file
+    // init chip8 states
+    // if it was a struct we could 
+    // something like this Chip8 c8 = {0};
     //
-    if(!c8_load_rom(argv[1])) exit(EXIT_FAILURE);
+    memset(c8_mem,      0, sizeof(c8_mem));
+    memset(c8_v,        0, sizeof(c8_v));
+    memset(c8_stack,    0, sizeof(c8_stack));
+    memset(c8_display,  0, sizeof(c8_display));
+    memset(c8_keys,     0, sizeof(c8_keys));
+    c8_i = c8_pc = c8_sp = c8_st = c8_dt = 0;
+    c8_draw_flag = false;
+
+    //
+    // why ? cause we are loading the lom at address 0x200
+    // program counter job is to points to the current inst
+    //
+    c8_pc = 0x200;
 
     //
     // load the font into c8_mem[0x050] 
     // idk why we need to load at specifically 0x050 it's what it is
-    // we can use a for loop but its just cleaner this way
+    // UPDATE: cause the roms assuming font is loaded at 0x050
     //
     memcpy(&c8_mem[C8_FONT_ADDR], c8_font, sizeof(c8_font));
+
+    //
+    // yay loading the rom file
+    //
+    if(!c8_load_rom(argv[1])) exit(EXIT_FAILURE);
 
     exit(EXIT_SUCCESS);
 }

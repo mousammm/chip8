@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <stdbool.h>
 
 // 
 // memory aliases
@@ -43,27 +44,32 @@ static u8  c8_keys[C8_KEY_COUNT];       // keys [0-9,A-F]
 //
 // caller free the return memeory
 //
-u8 *load_rom(const char *path)
+b32 c8_load_rom(const char *path)
 {
     FILE *f = fopen(path, "rb");
     if (!f) {
-        fprintf(stderr, "Cant open %s\n", path);
-        return NULL; 
+        fprintf(stderr, "Can't open %s\n", path);
+        return false; 
     }
 
     fseek(f, 0, SEEK_END);
-    size_t fsz = (size_t)ftell(f);
+    long fsz = ftell(f);
+    if (fsz < 0 || fsz > (C8_MEM_SIZE - 512)) {
+        fprintf(stderr, "Rom file is too big.\n");
+        fclose(f);
+        return false; 
+    }
     rewind(f);
 
-    unsigned char *buf = malloc(fsz);
-    size_t bytes_read = fread(buf, 1, fsz, f);
-    if (bytes_read != fsz) {
+    size_t n = fread(&c8_mem[0x200], 1, (size_t)fsz, f);
+    fclose(f);
+
+    if (n != (size_t)fsz) {
         fprintf(stderr, "Error reading %s\n", path);
-        return NULL; 
+        return false; 
     }
 
-    fclose(f);
-    return buf;
+    return true;
 }
 
 int main(int argc, char **argv)
@@ -77,7 +83,11 @@ int main(int argc, char **argv)
         exit(EXIT_FAILURE);
     }
 
-    u8 *rom = load_rom(argv[1]);
+    //
+    // load the rom file argv[1] into c8_mem[0x200]
+    // yeah the 1st 512 bytes is reserved for the interperter which is not there lol
+    //
+    if(!c8_load_rom(argv[1])) exit(EXIT_FAILURE);
 
     exit(EXIT_SUCCESS);
 }

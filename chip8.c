@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
+#include <time.h>
 
 // 
 // memory aliases
@@ -129,6 +130,11 @@ int main(int argc, char **argv)
     // program counter job is to points to the current inst
     //
     c8_pc = 0x200;
+
+    //
+    // 0xC000 RND uses rand() so we seed here
+    //
+    srand((unsigned)time(NULL));
 
     //
     // load the font into c8_mem[0x050] 

@@ -2,13 +2,38 @@
 #include <stdlib.h>
 #include <stdint.h>
 
-typedef uint8_t u8;
+// 
+// memory aliases
+//
+typedef uint8_t  u8;
 typedef uint16_t u16;
 typedef uint32_t u32;
+typedef int8_t   i8;
+typedef int16_t  i16;
+typedef int32_t  i32;
 
-typedef int8_t i8;
-typedef int16_t i16;
-typedef int32_t i32;
+//
+// chip8 variables
+// globals > rest
+//
+#define C8_MEM 4096
+#define C8_STACK 16
+#define C8_REGISTER_COUNT 9
+#define C8_STACK_DEPTH 9
+#define C8_DISPLAY_SIZE 10
+#define C8_KEY_COUNT 16
+
+static u8  c8_mem[C8_MEM];              // memeory 4kb
+static u16 c8_pc;                       // program counter
+static u16 c8_i;                        // index register
+static u8  c8_v[C8_REGISTER_COUNT];     // register
+static u16 c8_stack[C8_STACK_DEPTH];    // stack
+static u8  c8_sp;                       // stack pointer
+static u8  c8_sound_timer;              // sound timer
+static u8  c8_delay_timer;              // delay timer
+static u8  c8_display[C8_DISPLAY_SIZE]; // dispaly
+static i32 c8_draw_flag;                // drayflag
+static u8  c8_keys[C8_KEY_COUNT];       // keys [0-9,A-F]
 
 //
 // caller free the return memeory

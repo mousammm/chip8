@@ -1,27 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdint.h>
-#include <stdbool.h>
 #include <string.h>
 #include <time.h>
-
-// 
-// memory aliases
-//
-typedef int8_t   i8;
-typedef int16_t  i16;
-typedef int32_t  i32;
-
-typedef uint8_t  u8;
-typedef uint16_t u16;
-typedef uint32_t u32;
-
-typedef i8       b8;
-typedef i32      b32;
+#include "common.h"
 
 //
-// chip8 variables
-// globals > rest
+// chip8 state
 //
 #define C8_MEM_SIZE         4096
 #define C8_REGISTER_COUNT   16

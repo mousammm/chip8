@@ -5,34 +5,39 @@
 // 
 // memory aliases
 //
-typedef uint8_t  u8;
-typedef uint16_t u16;
-typedef uint32_t u32;
 typedef int8_t   i8;
 typedef int16_t  i16;
 typedef int32_t  i32;
+
+typedef uint8_t  u8;
+typedef uint16_t u16;
+typedef uint32_t u32;
+
+typedef i8       b8;
+typedef i32      b32;
 
 //
 // chip8 variables
 // globals > rest
 //
-#define C8_MEM 4096
-#define C8_STACK 16
-#define C8_REGISTER_COUNT 9
-#define C8_STACK_DEPTH 9
-#define C8_DISPLAY_SIZE 10
-#define C8_KEY_COUNT 16
+#define C8_MEM_SIZE         4096
+#define C8_REGISTER_COUNT   16
+#define C8_STACK_DEPTH      16
+#define C8_KEY_COUNT        16
+#define C8_DISPLAY_WIDTH    64
+#define C8_DISPLAY_HEIGHT   32
+#define C8_DISPLAY_SIZE     (C8_DISPLAY_WIDTH*C8_DISPLAY_HEIGHT)
 
-static u8  c8_mem[C8_MEM];              // memeory 4kb
-static u16 c8_pc;                       // program counter
+static u8  c8_mem[C8_MEM_SIZE];         // 4kb or memory too high for my liking
+static u8  c8_v[C8_REGISTER_COUNT];     // 16 general purpose register
 static u16 c8_i;                        // index register
-static u8  c8_v[C8_REGISTER_COUNT];     // register
-static u16 c8_stack[C8_STACK_DEPTH];    // stack
+static u16 c8_pc;                       // program counter
+static u16 c8_stack[C8_STACK_DEPTH];    // stack of depth size 16 (for func call and return val)
 static u8  c8_sp;                       // stack pointer
-static u8  c8_sound_timer;              // sound timer
-static u8  c8_delay_timer;              // delay timer
+static u8  c8_st;                       // sound timer
+static u8  c8_dt;                       // delay timer
 static u8  c8_display[C8_DISPLAY_SIZE]; // dispaly
-static i32 c8_draw_flag;                // drayflag
+static b32 c8_draw_flag;                // draw flag
 static u8  c8_keys[C8_KEY_COUNT];       // keys [0-9,A-F]
 
 //

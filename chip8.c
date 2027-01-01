@@ -5,18 +5,15 @@
 int main(int argc, char **argv)
 {
     //
-    // Only works in when passed 2 argument
+    // Only works when passed 2 argument
     // ./chip8 <rom_file>
     //
-    switch (argc) {
-        case 2:
-            printf("Loading rom file %s\n", argv[1]);
-            break;
-
-        default:
-            printf("Usage: %s <path/to/rom>\n", argv[0]);
-            exit(EXIT_FAILURE);
+    if (argc < 2) {
+        printf("Usage: %s <path/to/rom>\n", argv[0]);
+        exit(EXIT_FAILURE);
     }
+
+    printf("Loading rom file %s\n", argv[1]);
     
     exit(EXIT_SUCCESS);
 }

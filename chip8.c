@@ -98,6 +98,8 @@ b32 c8_load_rom(const char *path)
     return true;
 }
 
+void c8_cycle();
+
 int main(int argc, char **argv)
 {
     //
@@ -140,5 +142,70 @@ int main(int argc, char **argv)
     //
     if(!c8_load_rom(argv[1])) exit(EXIT_FAILURE);
 
+    //
+    // for now we cycle first 100 inst
+    //
+    for (int i = 0; i < 100; ++i) {
+
+        // for (int i = 0; i < 10; ++i) // ~10 inst per 60hz frame
+            c8_cycle();
+
+        if (c8_draw_flag) {
+            // TODO: render();
+            c8_draw_flag = false;
+        }
+
+        // TODO: tick_timer(); // tick once per 60hz
+
+        // Frame pacing
+        // 1 60hz frame => 16.67ms
+        // if this frame finished too early before hiting 16.67ms then this fun sleeps
+        // so the next iteration starts exactly ~16.67ms after this one
+        // keeping a constant 60fps
+        // which make 10instructions/frame => a stable 600 instructions/sec
+        //
+        // If using raylib SetTargetFPS(60); no need
+        // TODO: frame_sleep();
+    }
+
     exit(EXIT_SUCCESS);
+}
+
+void c8_cycle(void)
+{
+    //
+    // Fetch opcode i.e opcode => ABCD each 4bit
+    //
+    u16 opcode = (c8_mem[c8_pc] << 8) | (c8_mem[c8_pc+1]);
+    c8_pc += 2;
+
+    u8  x   = (opcode & 0x0F00) >> 8;  // -B--
+    u8  y   = (opcode & 0x00F0) >> 4;  // --C-
+    u8  n   = (opcode & 0x000F);       // ---D
+    u8  nn  = (opcode & 0x00FF);       // --CD
+    u16 nnn = (opcode & 0x0FFF);       // -BCD
+
+    //
+    // decode and execute
+    //
+    switch (opcode & 0xF000) {
+        case 0x0000: /* 00E0, 00EE, 0NNN */ break;
+        case 0x1000: /* 1NNN  JP  addr   */ break;
+        case 0x2000: /* 2NNN  CALL addr  */ break;
+        case 0x3000: /* 3XNN  SE  Vx,nn  */ break;
+        case 0x4000: /* 4XNN  SNE Vx,nn  */ break;
+        case 0x5000: /* 5XY0  SE  Vx,Vy  */ break;
+        case 0x6000: /* 6XNN  LD  Vx,nn  */ break;
+        case 0x7000: /* 7XNN  ADD Vx,nn  */ break;
+        case 0x8000: /* 8XYN  ALU ops    */ break;
+        case 0x9000: /* 9XY0  SNE Vx,Vy  */ break;
+        case 0xA000: /* ANNN  LD  I,addr */ break;
+        case 0xB000: /* BNNN  JP  V0+addr*/ break;
+        case 0xC000: /* CXNN  RND Vx,nn  */ break;
+        case 0xD000: /* DXYN  DRW        */ break;
+        case 0xE000: /* EX9E, EXA1 keys  */ break;
+        case 0xF000: /* FX..  misc       */ break;
+        default:
+            printf("Unknown opcode\n");
+    }
 }

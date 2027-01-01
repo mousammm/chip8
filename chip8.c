@@ -42,7 +42,8 @@ static b32 c8_draw_flag;                // draw flag
 static u8  c8_keys[C8_KEY_COUNT];       // keys [0-9,A-F]
 
 //
-// caller free the return memeory
+// load the rom direclty into c8_mem[0x200]
+// yeah the 1st 512 bytes is reserved for the interperter which idk
 //
 b32 c8_load_rom(const char *path)
 {
@@ -84,8 +85,7 @@ int main(int argc, char **argv)
     }
 
     //
-    // load the rom file argv[1] into c8_mem[0x200]
-    // yeah the 1st 512 bytes is reserved for the interperter which is not there lol
+    // yay loading the rom file
     //
     if(!c8_load_rom(argv[1])) exit(EXIT_FAILURE);
 

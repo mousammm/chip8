@@ -313,8 +313,16 @@ void c8_cycle(void)
             }
             break;
 
-        case 0xE000: /* EX9E, EXA1 keys  */ break;
-        case 0xF000: /* FX..  misc       */ break;
+        case 0xE000:
+            switch (nn) {
+                case 0x9E: if (c8_keys[c8_v[x]])  c8_pc += 2; break;  // SKP
+                case 0xA1: if (!c8_keys[c8_v[x]]) c8_pc += 2; break;  // SKNP
+                default:
+                    fprintf(stderr, "Invalid key op EX%02X\n", nn);
+            }
+            break;
+
+        case 0xF000: break;
         default:
             printf("Unknown opcode\n");
     }

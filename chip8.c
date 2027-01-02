@@ -322,7 +322,20 @@ void c8_cycle(void)
             }
             break;
 
-        case 0xF000: break;
+        case 0xF000:
+            switch (opcode & 0x00FF) {
+                case 0x0007: break;
+                case 0x000A: break;
+                case 0x0015: break;
+                case 0x0018: break;
+                case 0x001E: break;
+                case 0x0029: break;
+                case 0x0033: break;
+                case 0x0055: break;
+                case 0x0065: break;
+            }
+            break;
+
         default:
             printf("Unknown opcode\n");
     }

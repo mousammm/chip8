@@ -85,6 +85,12 @@ b32 c8_load_rom(const char *path)
 
 void c8_cycle();
 
+//
+// renderer
+//
+#include "c8_gfx.h"
+#include "./c8_gfx_backend/c8_gfx_raylib.c"
+
 int main(int argc, char **argv)
 {
     //
@@ -133,19 +139,49 @@ int main(int argc, char **argv)
     if(!c8_load_rom(argv[1])) exit(EXIT_FAILURE);
 
     //
+    // initialize and create the window
+    //
+    c8_gfx_init(15, "chip8 - emulator");
+
+    //
+    // 16.666... ms
+    //
+    const double FRAME_TIME = 1.0 / 60.0;
+
+    //
     // for now we cycle first 100 inst
     //
-    for (int i = 0; i < 100; ++i) {
+    while (!c8_gfx_should_close()) {
 
-        // for (int i = 0; i < 10; ++i) // ~10 inst per 60hz frame
-            c8_cycle();
+        double frame_start = c8_now_sec();
 
+        //
+        // ~10 inst per 60hz i.e 600 inst
+        //
+        for (int i = 0; i < 10; ++i) c8_cycle();
+
+        //
+        // decrement once per frame (60 Hz)
+        //
+        if (c8_dt > 0) c8_dt--;
+        if (c8_st > 0) c8_st--;
+
+        //
+        // render (only when display changed)
+        //
+        c8_gfx_begin_frame();
         if (c8_draw_flag) {
-            // TODO: render();
+            c8_gfx_clear(0xFF0000FF);
+            for (int y = 0; y < C8_DISPLAY_HEIGHT; y++) {
+                for (int x = 0; x < C8_DISPLAY_WIDTH; x++) {
+                    if (c8_display[y * C8_DISPLAY_WIDTH + x])
+                        c8_gfx_draw_pixel(x, y, 0xFFFFFFFF);
+                }
+            }
+
             c8_draw_flag = false;
         }
-
-        // TODO: tick_timer(); // tick once per 60hz
+        c8_gfx_end_frame();
 
         // Frame pacing
         // 1 60hz frame => 16.67ms
@@ -153,11 +189,10 @@ int main(int argc, char **argv)
         // so the next iteration starts exactly ~16.67ms after this one
         // keeping a constant 60fps
         // which make 10instructions/frame => a stable 600 instructions/sec
-        //
-        // If using raylib SetTargetFPS(60); no need
-        // TODO: frame_sleep();
+        c8_pace_frame(frame_start, FRAME_TIME);
     }
 
+    c8_gfx_close();
     exit(EXIT_SUCCESS);
 }
 

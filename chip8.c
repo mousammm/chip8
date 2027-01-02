@@ -177,15 +177,16 @@ int main(int argc, char **argv)
         c8_gfx_begin_frame();
         if (c8_draw_flag) {
             c8_gfx_clear(0xFF0000FF);
-            for (int y = 0; y < C8_DISPLAY_HEIGHT; y++) {
-                for (int x = 0; x < C8_DISPLAY_WIDTH; x++) {
-                    if (c8_display[y * C8_DISPLAY_WIDTH + x])
-                        c8_gfx_draw_pixel(x, y, 0xFFFFFFFF);
-                }
-            }
-
             c8_draw_flag = false;
         }
+
+        for (int y = 0; y < C8_DISPLAY_HEIGHT; y++) {
+            for (int x = 0; x < C8_DISPLAY_WIDTH; x++) {
+                if (c8_display[y * C8_DISPLAY_WIDTH + x])
+                    c8_gfx_draw_pixel(x, y, 0xFFFFFFFF);
+            }
+        }
+
         c8_gfx_end_frame();
 
         // Frame pacing

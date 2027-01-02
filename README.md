@@ -4,6 +4,9 @@ Chip8 intrepreter.
 
 # usage
 
+> [!Note]
+> As for now only raylib is present as a backend.
+
 ```console
 $ make
 $ ./chip8 <path/to/rom>

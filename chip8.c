@@ -324,15 +324,42 @@ void c8_cycle(void)
 
         case 0xF000:
             switch (opcode & 0x00FF) {
-                case 0x0007: break;
-                case 0x000A: break;
-                case 0x0015: break;
-                case 0x0018: break;
-                case 0x001E: break;
-                case 0x0029: break;
-                case 0x0033: break;
-                case 0x0055: break;
-                case 0x0065: break;
+                case 0x0007: c8_v[x] = c8_dt; break;
+
+                case 0x000A: // wait for a key press
+                    {
+                        bool got = false;
+                        for (u8 k = 0; k < C8_KEY_COUNT; k++) {
+                            if (c8_keys[k]) { c8_v[x] = k; got = true; break; }
+                        }
+                        if (!got) c8_pc -= 2;   // nothing pressed => try again next cycle
+                    }
+                    break;
+
+                case 0x0015: c8_dt = c8_v[x]; break;
+                case 0x0018: c8_st = c8_v[x]; break;
+                case 0x001E: c8_i += c8_v[x]; break;
+
+                case 0x0029: c8_i = C8_FONT_ADDR + c8_v[x] * 5; break;
+
+                case 0x0033: // bcd
+                    {
+                        u8 val = c8_v[x];
+                        c8_mem[c8_i] = val/100;
+                        c8_mem[c8_i + 1] = (val / 10) % 10;
+                        c8_mem[c8_i + 2] = val % 10;
+                    }
+                    break;
+
+                case 0x0055:
+                    for (u8 k = 0; k <= x; k++) c8_mem[c8_i + k] = c8_v[k];
+                    c8_i += x + 1; // legacy fallback
+                    break;
+
+                case 0x0065:
+                    for (u8 k = 0; k <= x; k++) c8_v[k] = c8_mem[c8_i + k];
+                    c8_i += x + 1; // legacy fallback
+                    break;
             }
             break;
 

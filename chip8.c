@@ -230,18 +230,19 @@ void c8_cycle(void)
                 } 
             break;
 
-        case 0x1000: /* 1NNN  JP  addr   */ break;
-        case 0x2000: /* 2NNN  CALL addr  */ break;
-        case 0x3000: /* 3XNN  SE  Vx,nn  */ break;
-        case 0x4000: /* 4XNN  SNE Vx,nn  */ break;
-        case 0x5000: /* 5XY0  SE  Vx,Vy  */ break;
-        case 0x6000: /* 6XNN  LD  Vx,nn  */ break;
-        case 0x7000: /* 7XNN  ADD Vx,nn  */ break;
-        case 0x8000: /* 8XYN  ALU ops    */ break;
-        case 0x9000: /* 9XY0  SNE Vx,Vy  */ break;
-        case 0xA000: /* ANNN  LD  I,addr */ break;
-        case 0xB000: /* BNNN  JP  V0+addr*/ break;
-        case 0xC000: /* CXNN  RND Vx,nn  */ break;
+        case 0x1000: c8_pc = nnn;  break; /* JP to address */
+        case 0x2000: c8_stack[c8_sp++] = c8_pc; c8_pc = nnn; break; /* CALL subroutines */ 
+        case 0x3000: if (c8_v[x] == nn) c8_pc += 2; break;
+        case 0x4000: if (c8_v[x] != nn) c8_pc += 2; break;
+        case 0x5000: if (c8_v[x] == c8_v[y]) c8_pc += 2; break;
+        case 0x6000: c8_v[x]  = nn; break;
+        case 0x7000: c8_v[x] += nn; break;
+
+        case 0x8000: break; /* 8XYN  ALU ops    */ 
+        case 0x9000: break; /* 9XY0  SNE Vx,Vy  */ 
+        case 0xA000: break; /* ANNN  LD  I,addr */ 
+        case 0xB000: break; /* BNNN  JP  V0+addr*/ 
+        case 0xC000: break; /* CXNN  RND Vx,nn  */ 
 
         case 0xD000: { // draw into window
                 u8 vx = c8_v[x] % C8_DISPLAY_WIDTH;

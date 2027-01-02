@@ -154,6 +154,11 @@ int main(int argc, char **argv)
     while (!c8_gfx_should_close()) {
 
         double frame_start = c8_now_sec();
+        
+        //
+        // poll events
+        //
+        c8_gfx_poll_input(c8_keys);
 
         //
         // ~10 inst per 60hz i.e 600 inst

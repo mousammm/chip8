@@ -286,10 +286,10 @@ void c8_cycle(void)
             }
             break;
 
-        case 0x9000: break; /* 9XY0  SNE Vx,Vy  */ 
-        case 0xA000: break; /* ANNN  LD  I,addr */ 
-        case 0xB000: break; /* BNNN  JP  V0+addr*/ 
-        case 0xC000: break; /* CXNN  RND Vx,nn  */ 
+        case 0x9000: if (c8_v[x] != c8_v[y]) c8_pc += 2; break;
+        case 0xA000: c8_i = nnn; break;
+        case 0xB000: c8_pc = nnn + c8_v[0]; break;
+        case 0xC000: c8_v[x] = (rand() & 0xFF) & nn; break;
 
         case 0xD000: { // draw into window
                 u8 vx = c8_v[x] % C8_DISPLAY_WIDTH;

@@ -214,7 +214,22 @@ void c8_cycle(void)
     // decode and execute
     //
     switch (opcode & 0xF000) {
-        case 0x0000: /* 00E0, 00EE, 0NNN */ break;
+        case 0x0000:
+            switch (opcode) {
+                case 0x00E0: // clear the screen
+                    memset(c8_display, 0, C8_DISPLAY_SIZE);
+                    c8_draw_flag = true;
+                    break;
+                
+                case 0x00EE: // return from subroutine
+                    c8_pc = c8_stack[--c8_sp];
+                    break;
+
+                default:     // 0NNN => Sys Addr ignored
+                    break;
+                } 
+            break;
+
         case 0x1000: /* 1NNN  JP  addr   */ break;
         case 0x2000: /* 2NNN  CALL addr  */ break;
         case 0x3000: /* 3XNN  SE  Vx,nn  */ break;
@@ -227,7 +242,29 @@ void c8_cycle(void)
         case 0xA000: /* ANNN  LD  I,addr */ break;
         case 0xB000: /* BNNN  JP  V0+addr*/ break;
         case 0xC000: /* CXNN  RND Vx,nn  */ break;
-        case 0xD000: /* DXYN  DRW        */ break;
+
+        case 0xD000: { // draw into window
+                u8 vx = c8_v[x] % C8_DISPLAY_WIDTH;
+                u8 vy = c8_v[y] % C8_DISPLAY_HEIGHT;
+                c8_v[0xF] = 0;
+                for (u8 row = 0; row < n; row++) {
+                    u8 sprite = c8_mem[c8_i + row];
+                    for (u8 col = 0; col < 8; col++) {
+                        if (sprite & (0x80 >> col)) {
+                            u16 px = vx + col;
+                            u16 py = vy + row;
+                            if (px < C8_DISPLAY_WIDTH && py < C8_DISPLAY_HEIGHT) {
+                                u32 idx = (u32)py * C8_DISPLAY_WIDTH + px;
+                                if (c8_display[idx]) c8_v[0xF] = 1;   // collision
+                                c8_display[idx] ^= 1;
+                            }
+                        }
+                    }
+                }
+                c8_draw_flag = true;
+            }
+            break;
+
         case 0xE000: /* EX9E, EXA1 keys  */ break;
         case 0xF000: /* FX..  misc       */ break;
         default:

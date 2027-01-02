@@ -238,7 +238,54 @@ void c8_cycle(void)
         case 0x6000: c8_v[x]  = nn; break;
         case 0x7000: c8_v[x] += nn; break;
 
-        case 0x8000: break; /* 8XYN  ALU ops    */ 
+        case 0x8000: // alu
+            switch (opcode & 0x000F) {
+
+                case 0x0000: c8_v[x]  = c8_v[y]; break;
+                case 0x0001: c8_v[x] |= c8_v[y]; break;
+                case 0x0002: c8_v[x] &= c8_v[y]; break;
+                case 0x0003: c8_v[x] ^= c8_v[y]; break;
+
+                case 0x0004: // add
+                    {
+                        u16 s = c8_v[x] + c8_v[y];
+                        c8_v[0xF] = (s > 0xFF);
+                        c8_v[x] = (u8)s;
+                    }
+                    break;
+
+                case 0x0005: // sub
+                    {
+                        u16 d = c8_v[x] - c8_v[y];
+                        c8_v[0xF] = (c8_v[x] >= c8_v[y]);
+                        c8_v[x] = (u8)d;
+                    }
+                    break;
+
+                case 0x0006: // shr
+                    {
+                        c8_v[0xF] = c8_v[x] & 0x1;
+                        c8_v[x] >>= 1;
+                    }
+                    break;
+
+                case 0x0007: // subn
+                    {
+                        u16 d = c8_v[y] - c8_v[x];
+                        c8_v[0xF] = (c8_v[y] >= c8_v[x]);
+                        c8_v[x] = (u8)d;
+                    }
+                    break;
+
+                case 0x000E: // shl
+                    {
+                        c8_v[0xF] = (c8_v[x] >> 7) & 0x1;
+                        c8_v[x] <<= 1;
+                    }
+                    break;
+            }
+            break;
+
         case 0x9000: break; /* 9XY0  SNE Vx,Vy  */ 
         case 0xA000: break; /* ANNN  LD  I,addr */ 
         case 0xB000: break; /* BNNN  JP  V0+addr*/ 
